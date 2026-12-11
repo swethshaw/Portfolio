@@ -1,0 +1,121 @@
+/* Design tokens, base elements and the few patterns shared by several components. Everything else sits in the
+   component that uses it. Each colour holds its light and dark value together, so the themes can't drift apart. */
+
+@font-face { font-family: 'Inter'; src: url('../assets/fonts/inter.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Space Grotesk'; src: url('../assets/fonts/space-grotesk.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; src: url('../assets/fonts/jetbrains-mono.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+/* Stand-ins sized like the real fonts, so nothing jumps when those arrive. */
+@font-face { font-family: 'Inter Fallback'; src: local('Arial'); size-adjust: 107%; ascent-override: 90%; descent-override: 22%; }
+@font-face { font-family: 'Grotesk Fallback'; src: local('Arial'); size-adjust: 106%; ascent-override: 93%; descent-override: 28%; }
+
+:root {
+  color-scheme: light dark; /* follows the device until the visitor picks a theme */
+
+  --bg: light-dark(#f8fafc, #080d17);
+  --bg-2: light-dark(#eef3fa, #0f172a);
+  --card: light-dark(#ffffff, #111827);
+  --line: light-dark(#d7e0ec, #1e293b);
+  --line-strong: light-dark(#8494aa, #5b6b84);
+  --text: light-dark(#0b1220, #f8fafc);
+  --muted: light-dark(#475569, #94a3b8);
+  --accent: light-dark(#0369a1, #38bdf8);
+  --accent-2: light-dark(#4f46e5, #6366f1);
+  --highlight: light-dark(#4338ca, #818cf8);
+  --on-accent: light-dark(#ffffff, #06101c);
+  --good: light-dark(#047857, #34d399);
+  --bad: light-dark(#b91c1c, #fca5a5);
+  --grid: light-dark(#0b122012, #94a3b812);
+  --glow-1: light-dark(#4f46e51f, #6366f138);
+  --glow-2: light-dark(#0369a117, #38bdf824);
+
+  /* The four layers of a system: interface, services, data, cloud. */
+  --layer-1: light-dark(#4f46e5, #818cf8);
+  --layer-2: light-dark(#2563eb, #60a5fa);
+  --layer-3: light-dark(#0369a1, #38bdf8);
+  --layer-4: light-dark(#0e7490, #22d3ee);
+
+  --display: 'Space Grotesk', 'Grotesk Fallback', system-ui, sans-serif;
+  --body: 'Inter', 'Inter Fallback', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --radius: 16px;
+  --gutter: clamp(1.25rem, 4.5vw, 3rem);
+  --section: clamp(4.25rem, 8vw, 7rem);
+  --header: 4.25rem;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: var(--header); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 1rem/1.65 var(--body); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
+ul[class], ol[class] { padding: 0; list-style: none; }
+h1, h2, h3, h4 { font-family: var(--display); font-weight: 600; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+h2 { font-size: clamp(2rem, 4.2vw, 3.25rem); letter-spacing: -0.035em; line-height: 1.04; }
+p { text-wrap: pretty; }
+a { color: inherit; text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+img, svg { display: block; max-width: 100%; height: auto; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+.wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: var(--gutter); }
+.section { padding-block: var(--section); }
+@media (max-width: 639px) { :root { --section: 3.5rem; } .head { margin-bottom: 1.5rem; } }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Section opening: a heading and, beside it on wide screens, one sentence of context. */
+.head { display: grid; gap: 1rem 4rem; margin-bottom: clamp(2rem, 4.5vw, 3.5rem); }
+.head p { color: var(--muted); font-size: 1.0625rem; max-width: 46ch; }
+@media (min-width: 860px) { .head { grid-template-columns: 1fr minmax(0, 26rem); align-items: end; } }
+
+/* Heading in a side column that stays in view while the content beside it scrolls. */
+.split { display: grid; gap: 2rem; }
+@media (min-width: 940px) {
+  .split { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 5rem; }
+  .split > :first-child { position: sticky; top: calc(var(--header) + 2.5rem); align-self: start; }
+}
+
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3rem; padding: 0.5rem 1.35rem; border: 1px solid var(--line-strong); border-radius: 12px; background: transparent; font-weight: 550; text-decoration: none; transition: background-color 0.2s, border-color 0.2s, transform 0.2s var(--ease); }
+@media (max-width: 479px) { .button { padding-inline: 1.05rem; } } /* lets the two main buttons share a line */
+.button:hover { border-color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }
+.button:active { transform: scale(0.98); }
+.button.primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.button.primary:hover { background: color-mix(in srgb, var(--accent) 86%, var(--text)); border-color: transparent; }
+.button svg { width: 1.1rem; height: 1.1rem; flex: none; }
+
+.link { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; color: var(--accent); font-weight: 550; text-decoration: none; }
+.link:hover { text-decoration: underline; }
+.link svg { width: 1.05rem; height: 1.05rem; transition: transform 0.25s var(--ease); }
+.link:hover svg { transform: translateX(3px); }
+
+.tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.tags li { padding: 0.2rem 0.6rem; border: 1px solid var(--line); border-radius: 7px; color: var(--muted); font: 500 0.75rem/1.5 var(--mono); }
+
+/* A card whose border lights up near the pointer. The script only supplies the two coordinates. */
+.card { position: relative; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+@media (hover: hover) {
+  .card::before { content: ''; position: absolute; inset: -1px; z-index: 1; padding: 1px; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.3s; background: radial-gradient(22rem circle at var(--x, 50%) var(--y, 0%), var(--accent), var(--accent-2) 40%, transparent 70%); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  .card:hover::before { opacity: 1; }
+}
+
+/* Motion is added only for people who haven't asked for less of it, and never hides content while it waits. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.22s; }
+  @supports (animation-timeline: view()) {
+    .rise { animation: rise linear backwards; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    @keyframes rise { from { transform: translateY(28px); } }
+  }
+}
+
+@media print {
+  :root { color-scheme: light; }
+  body { background: #fff; }
+  .rise { animation: none; }
+}

@@ -1,0 +1,8 @@
+---
+// An outline icon. Decorative by default: the text beside it carries the meaning for screen readers.
+import { lineIcons } from '../lib/icons.ts';
+interface Props { name: string; size?: number }
+const { name, size = 20 } = Astro.props;
+if (!lineIcons[name]) throw new Error(`No icon called "${name}"`);
+---
+<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={lineIcons[name]} />

@@ -1,0 +1,17 @@
+# Generated or installed, so it can always be rebuilt.
+node_modules/
+dist/
+.astro/
+test-results/
+playwright-report/
+
+# Machine files.
+.DS_Store
+
+# Any PDF in the top folder is a personal working copy that may hold private contact details.
+# The public résumé is the one in public/, built by scripts/build-assets.mjs.
+/*.pdf
+
+# Secrets should never be needed here, but must never be committed if one appears.
+.env
+.env.*

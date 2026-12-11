@@ -1,0 +1,12 @@
+---
+// A technology's logo in its own colour, adjusted per theme. Names starting with @ use an outline icon instead.
+import Icon from './Icon.astro';
+import { brandIcon } from '../lib/icons.ts';
+interface Props { icon: string; size?: number }
+const { icon, size = 20 } = Astro.props;
+const brand = icon.startsWith('@') ? null : brandIcon(icon);
+---
+{brand
+  ? <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={`color:light-dark(${brand.light},${brand.dark})`}><path fill="currentColor" d={brand.path} /></svg>
+  : <span class="plain"><Icon name={icon.slice(1)} size={size} /></span>}
+<style>.plain { display: block; color: var(--accent); }</style>

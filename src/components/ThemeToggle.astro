@@ -1,0 +1,17 @@
+---
+// Switches between light and dark. Hidden without JavaScript, where the device's own setting already applies.
+import Icon from './Icon.astro';
+---
+<button class="toggle" type="button" data-theme-toggle aria-label="Switch colour theme">
+  <span class="sun"><Icon name="sun" /></span><span class="moon"><Icon name="moon" /></span>
+</button>
+<style>
+  .toggle { display: none; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--muted); }
+  :global(.js) .toggle { display: grid; }
+  .toggle:hover { border-color: var(--line); color: var(--text); }
+  /* The icon shows where a press will take you. */
+  .sun { display: none; }
+  @media (prefers-color-scheme: dark) { .sun { display: block; } .moon { display: none; } }
+  :global([data-theme='dark']) .sun, :global([data-theme='light']) .moon { display: block; }
+  :global([data-theme='light']) .sun, :global([data-theme='dark']) .moon { display: none; }
+</style>

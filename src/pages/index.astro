@@ -1,0 +1,46 @@
+---
+// Home page: the sections in the order a recruiter reads them.
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import About from '../components/About.astro';
+import Capabilities from '../components/Capabilities.astro';
+import Experience from '../components/Experience.astro';
+import Stack from '../components/Stack.astro';
+import Projects from '../components/Projects.astro';
+import Architecture from '../components/Architecture.astro';
+import Practices from '../components/Practices.astro';
+import Github from '../components/Github.astro';
+import Education from '../components/Education.astro';
+import Contact from '../components/Contact.astro';
+import { links, path, site } from '../config/site.ts';
+import { education, roles } from '../content/experience.ts';
+
+const home = new URL(path(), Astro.site).href;
+const current = roles.find((r) => r.current);
+const data = [
+  { '@type': 'WebSite', '@id': `${home}#website`, name: site.name, url: home, description: site.description },
+  {
+    '@type': 'ProfilePage', url: home, isPartOf: { '@id': `${home}#website` },
+    mainEntity: {
+      '@type': 'Person', '@id': `${home}#person`, name: site.name, jobTitle: site.role, url: home, description: site.description,
+      sameAs: [links.github, links.linkedin],
+      ...(current && { worksFor: { '@type': 'Organization', name: current.organisation } }),
+      alumniOf: { '@type': 'CollegeOrUniversity', name: education.institution },
+      knowsAbout: ['Full-stack development', 'Backend development', 'Mobile development', 'Database engineering', 'Cloud infrastructure', 'DevOps', 'Infrastructure as code'],
+    },
+  },
+];
+---
+<Base title={`${site.name} — ${site.role}`} data={data} type="profile">
+  <Hero />
+  <About />
+  <Experience />
+  <Capabilities />
+  <Stack />
+  <Projects />
+  <Architecture />
+  <Practices />
+  <Github />
+  <Education />
+  <Contact />
+</Base>

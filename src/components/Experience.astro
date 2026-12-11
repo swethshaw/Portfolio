@@ -1,0 +1,41 @@
+---
+// Roles as a timeline. Everything comes from content/experience.ts, which holds approved entries only.
+import { roles } from '../content/experience.ts';
+---
+<section class="section" id="experience" aria-labelledby="exp-title">
+  <div class="wrap split">
+    <h2 id="exp-title">Experience</h2>
+    <ol class="timeline">
+      {roles.map((r) => (
+        <li class:list={['rise', { current: r.current }]}>
+          <p class="period">{r.period}{r.current && <span class="now">Current</span>}</p>
+          <h3>{r.title}</h3>
+          <p class="org">{r.organisation}</p>
+          <p class="summary">{r.summary}</p>
+          <ul class="points">{r.contributions.map((c) => <li>{c}</li>)}</ul>
+          <dl class="meta">
+            <div><dt>Technologies</dt><dd>{r.stack.join(', ')}</dd></div>
+            <div><dt>Most relevant to</dt><dd>{r.relevance}</dd></div>
+          </dl>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+<style>
+  .timeline { display: grid; gap: 3.25rem; }
+  .timeline > li { position: relative; padding-left: 2rem; }
+  .timeline > li::before { content: ''; position: absolute; left: 0; top: 0.4rem; width: 11px; height: 11px; border: 2px solid var(--accent); border-radius: 3px; background: var(--bg); transform: rotate(45deg); }
+  .timeline > li:not(:last-child)::after { content: ''; position: absolute; left: 5px; top: 1.7rem; bottom: -3.25rem; width: 1px; background: var(--line); }
+  .period { font: 500 0.8125rem/1.6 var(--mono); color: var(--muted); }
+  .now { margin-left: 0.8rem; padding: 0.1rem 0.6rem; border: 1px solid var(--good); border-radius: 6px; color: var(--good); }
+  .timeline > .current::before { background: var(--accent); }
+  h3 { margin-top: 0.4rem; font-size: 1.5rem; }
+  .org { margin-top: 0.25rem; color: var(--accent); font-weight: 550; }
+  .summary { margin-top: 0.9rem; font-size: 1.0625rem; }
+  .points { display: grid; gap: 0.5rem; margin-top: 0.9rem; padding-left: 1.1rem; list-style: disc; color: var(--muted); }
+  .points li::marker { color: var(--line-strong); }
+  .meta { display: grid; gap: 0.35rem; margin-top: 1.2rem; font-size: 0.9375rem; }
+  .meta div { display: flex; flex-wrap: wrap; gap: 0 0.6rem; }
+  dt { color: var(--muted); } dt::after { content: ':'; }
+</style>

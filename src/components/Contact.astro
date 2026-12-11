@@ -1,0 +1,75 @@
+---
+// The contact form. It reports success only after the mail service confirms it.
+import Icon from './Icon.astro';
+import { contactService, links } from '../config/site.ts';
+---
+<section class="section band" id="contact" aria-labelledby="contact-title">
+  <div class="wrap grid">
+    <div>
+      <h2 id="contact-title">Let’s talk</h2>
+      <p class="lede">Have a role, a project or a hard problem in mind? Send a message, or find me on LinkedIn.</p>
+      <ul class="ways">
+        <li><a class="link" href={links.linkedin} rel="me noopener">LinkedIn <Icon name="external" /></a></li>
+        <li><a class="link" href={links.github} rel="me noopener">GitHub <Icon name="external" /></a></li>
+        {links.email && <li><a class="link" href={`mailto:${links.email}`}>{links.email}</a></li>}
+      </ul>
+    </div>
+
+    {contactService ? (
+      <form class="card form" data-contact data-service={JSON.stringify(contactService)} novalidate aria-labelledby="form-title">
+        <h3 id="form-title">Send a message</h3>
+        <p class="noscript">The form needs JavaScript. Please <a href={links.linkedin}>message me on LinkedIn</a> instead.</p>
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" name="name" type="text" autocomplete="name" maxlength="80" required aria-describedby="name-error" />
+          <p class="error" id="name-error" data-error="name" hidden></p>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" maxlength="120" required aria-describedby="email-error" />
+          <p class="error" id="email-error" data-error="email" hidden></p>
+        </div>
+        <div class="field">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="5" maxlength="3000" required aria-describedby="message-error"></textarea>
+          <p class="error" id="message-error" data-error="message" hidden></p>
+        </div>
+        {/* A trap for robots: people never see it, and a filled-in trap is never sent. */}
+        <div class="trap" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
+        <button class="button primary" type="submit" data-submit>Send message</button>
+        <p class="result" data-result role="status"></p>
+        <p class="privacy">Delivered to my inbox by EmailJS. Nothing is stored on this site.</p>
+      </form>
+    ) : (
+      <div class="card form"><h3>Send a message</h3><p class="lede">The quickest way to reach me is LinkedIn.</p><a class="button primary" href={links.linkedin} rel="me noopener">Message me on LinkedIn</a></div>
+    )}
+  </div>
+</section>
+
+<script>
+  import '../scripts/contact.ts';
+</script>
+
+<style>
+  .band { background: var(--bg-2); border-top: 1px solid var(--line); }
+  .grid { display: grid; gap: 3rem; }
+  @media (min-width: 900px) { .grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 5rem; } }
+  h2 { font-size: clamp(2.5rem, 6vw, 4.5rem); }
+  .lede { margin-top: 1.25rem; max-width: 42ch; color: var(--muted); font-size: 1.0625rem; }
+  .ways { display: flex; flex-wrap: wrap; gap: 0 1.75rem; margin-top: 1rem; }
+  h3 { font-size: 1.375rem; }
+  .form { display: grid; gap: 1.15rem; padding: clamp(1.5rem, 3.5vw, 2.5rem); align-self: start; }
+  label { display: block; margin-bottom: 0.4rem; font-size: 0.9375rem; font-weight: 550; }
+  input, textarea { display: block; width: 100%; min-height: 3rem; padding: 0.7rem 0.9rem; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--bg); transition: border-color 0.2s; }
+  textarea { resize: vertical; }
+  input:focus-visible, textarea:focus-visible { outline-offset: 0; border-color: var(--accent); border-radius: 10px; }
+  [aria-invalid='true'] { border-color: var(--bad); }
+  .error { margin-top: 0.4rem; color: var(--bad); font-size: 0.875rem; }
+  .trap { position: absolute; left: -9999px; }
+  .result:empty { display: none; }
+  .result[data-state='sent'] { color: var(--good); } .result[data-state='failed'] { color: var(--bad); }
+  .privacy, .noscript { color: var(--muted); font-size: 0.875rem; }
+  :global(.js) .noscript { display: none; }
+  :global(html:not(.js)) .form > :not(h3, .noscript) { display: none; }
+  .button[aria-disabled='true'] { opacity: 0.7; cursor: progress; }
+</style>

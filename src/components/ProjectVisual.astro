@@ -1,0 +1,22 @@
+---
+// A project's picture: a real screenshot, optimised and resized at build time, or a labelled diagram.
+import { Picture } from 'astro:assets';
+import Diagram from './Diagram.astro';
+import { screenshot } from '../lib/images.ts';
+import type { Visual } from '../content/types.ts';
+interface Props { visual: Visual; sizes: string; eager?: boolean }
+const { visual, sizes, eager = false } = Astro.props;
+---
+<figure>
+  <div class="frame">
+    {visual.kind === 'screenshot'
+      ? <Picture src={screenshot(visual.file)} alt={visual.alt} widths={[360, 640, 900, 1280]} sizes={sizes} formats={['avif']} fallbackFormat="webp" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} />
+      : <Diagram name={visual.name} />}
+  </div>
+  <figcaption>{visual.caption}</figcaption>
+</figure>
+<style>
+  .frame { overflow: hidden; aspect-ratio: 16 / 10; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); }
+  .frame :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+  figcaption { margin-top: 0.65rem; color: var(--muted); font-size: 0.875rem; }
+</style>
