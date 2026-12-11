@@ -1,0 +1,152 @@
+---
+// The opening: who, what, and an illustration of the four layers Sweth works in. Choosing a layer explains it.
+import Icon from './Icon.astro';
+import { links, path, site } from '../config/site.ts';
+import { roles } from '../content/experience.ts';
+
+const now = roles.find((r) => r.current);
+
+const layers = [
+  { name: 'Interface', text: 'Web and mobile apps in React, Next.js, React Native and Kotlin.' },
+  { name: 'Services', text: 'APIs in Node.js, NestJS and FastAPI that check every permission on the server.' },
+  { name: 'Data', text: 'PostgreSQL and MongoDB models that change through versioned migrations.' },
+  { name: 'Cloud', text: 'Docker, Terraform and GitHub Actions, carrying each release to AWS.' },
+];
+
+// Each slab is drawn flat on a 100x100 square, then tilted into place by one transform.
+const surfaces = [
+  '<rect x="14" y="14" width="72" height="11" rx="3" opacity=".8"/><rect x="14" y="31" width="20" height="55" rx="3" opacity=".4"/><rect x="40" y="31" width="46" height="26" rx="3" opacity=".65"/><rect x="40" y="63" width="20" height="23" rx="3" opacity=".4"/><rect x="66" y="63" width="20" height="23" rx="3" opacity=".4"/>',
+  '<g opacity=".6"><rect x="58" y="58" width="28" height="28" rx="4"/><rect x="72" y="20" width="14" height="28" rx="4" opacity=".7"/><rect x="20" y="72" width="28" height="14" rx="4" opacity=".7"/></g>',
+  '<g opacity=".55"><rect x="20" y="80" width="66" height="7" rx="2"/><rect x="20" y="68" width="66" height="7" rx="2" opacity=".7"/><rect x="80" y="20" width="7" height="42" rx="2"/><rect x="68" y="20" width="7" height="42" rx="2" opacity=".7"/></g>',
+  '<g opacity=".6"><rect x="72" y="72" width="16" height="16" rx="4"/><rect x="72" y="46" width="16" height="16" rx="4"/><rect x="46" y="72" width="16" height="16" rx="4"/><rect x="72" y="20" width="16" height="16" rx="4"/><rect x="20" y="72" width="16" height="16" rx="4"/></g>',
+];
+const cx = 176, hw = 160, hh = 58, depth = 16, gap = 96;
+const slabs = layers.map((_, i) => {
+  const cy = 66 + i * gap;
+  return {
+    i,
+    top: `M${cx} ${cy - hh}L${cx + hw} ${cy}L${cx} ${cy + hh}L${cx - hw} ${cy}Z`,
+    left: `M${cx - hw} ${cy}L${cx} ${cy + hh}v${depth}L${cx - hw} ${cy + depth}Z`,
+    right: `M${cx + hw} ${cy}L${cx} ${cy + hh}v${depth}L${cx + hw} ${cy + depth}Z`,
+    tilt: `matrix(${hw / 100} ${hh / 100} ${-hw / 100} ${hh / 100} ${cx} ${cy - hh})`,
+    link: i < 3 ? `M${cx} ${cy + hh + depth}V${cy + gap - 4}` : '',
+  };
+}).reverse(); // bottom slab first, so each one covers the one beneath
+---
+<section class="hero" id="home" aria-labelledby="hero-title">
+  <div class="wrap grid">
+    <div class="copy">
+      <h1 id="hero-title">{site.name} <span class="role">{site.role}</span></h1>
+      {now && <p class="now">Currently {now.title} at {now.organisation}</p>}
+      <p class="tagline">{site.tagline}</p>
+      <p class="intro">{site.intro}</p>
+      <ul class="specialisms" aria-label="Specialisms">{site.specialisms.map((s) => <li>{s}</li>)}</ul>
+      <div class="buttons">
+        <a class="button primary" href="#projects">Explore my work <Icon name="arrow" /></a>
+        <a class="button" href={path('resume/')}>View résumé</a>
+      </div>
+      <ul class="social">
+        <li><a class="link" href={links.github} rel="me noopener">GitHub</a></li>
+        <li><a class="link" href={links.linkedin} rel="me noopener">LinkedIn</a></li>
+        <li><a class="link" href="#contact">Contact</a></li>
+      </ul>
+    </div>
+
+    <div class="stack" data-stack data-active="0">
+      <svg viewBox="0 0 340 442" aria-hidden="true">
+        {slabs.map((s) => (
+          <g class="slab" data-layer={s.i} style={`--c:var(--layer-${s.i + 1});--faded:color-mix(in srgb, var(--layer-${s.i + 1}) 42%, var(--bg));--i:${3 - s.i}`}>
+            {s.link && <path class="wire" d={s.link} />}
+            <path d={s.left} class="side" />
+            <path d={s.right} class="side far" />
+            <path d={s.top} class="base" />
+            <path d={s.top} class="tint" />
+            <g transform={s.tilt} fill="var(--c)" set:html={surfaces[s.i]} />
+          </g>
+        ))}
+      </svg>
+      <ul class="labels" aria-label="Layers of a system">
+        {layers.map((l, i) => (
+          <li style={`--c:var(--layer-${i + 1})`}>
+            <button type="button" data-layer={i} aria-pressed={i === 0 ? 'true' : 'false'}>{l.name}</button>
+            <p class="plain">{l.name}</p>
+          </li>
+        ))}
+      </ul>
+      <div class="notes" aria-live="polite">
+        {layers.map((l, i) => <p data-note={i} style={`--c:var(--layer-${i + 1})`}><strong>{l.name}.</strong> {l.text}</p>)}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/stack.ts';
+</script>
+
+<style>
+  .hero { position: relative; isolation: isolate; overflow: clip; }
+  .hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 44px 44px, linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 44px 44px; mask: radial-gradient(60% 75% at 74% 45%, #000, transparent); }
+  .hero::after { content: ''; position: absolute; inset: 0; z-index: -2; background: radial-gradient(38% 55% at 78% 34%, var(--glow-1), transparent 70%), radial-gradient(34% 44% at 92% 86%, var(--glow-2), transparent 70%); mask: linear-gradient(#000 70%, transparent); }
+  @media (max-width: 979px) { .hero::after { background: radial-gradient(75% 34% at 45% 78%, var(--glow-1), transparent 75%); } .hero::before { mask: radial-gradient(90% 45% at 45% 76%, #000, transparent); } }
+  .grid { display: grid; gap: 3.5rem; align-items: center; padding-block: clamp(3rem, 7vw, 5.5rem) clamp(4rem, 8vw, 6.5rem); }
+  @media (min-width: 980px) { .grid { grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr); gap: 4rem; min-height: min(calc(100svh - var(--header)), 54rem); } }
+
+  h1 { font-size: clamp(3.4rem, 8.3vw, 6.5rem); font-weight: 700; letter-spacing: -0.05em; line-height: 0.94; }
+  .role { display: block; margin-top: 0.95rem; font-size: clamp(1.5rem, 3vw, 2.25rem); font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; color: var(--accent); }
+  .now { margin-top: 0.6rem; color: var(--muted); }
+  .tagline { margin-top: 1.6rem; font-size: clamp(1.1875rem, 1.7vw, 1.375rem); line-height: 1.4; font-weight: 550; }
+  .intro { margin-top: 0.75rem; max-width: 52ch; color: var(--muted); font-size: 1.0625rem; }
+  .specialisms { display: flex; flex-wrap: wrap; gap: 0.35rem 1.5rem; margin-top: 1.6rem; font: 500 0.8125rem/1.6 var(--mono); }
+  .specialisms li { display: flex; align-items: center; gap: 0.55rem; }
+  .specialisms li::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--layer-1); }
+  .specialisms li:nth-child(2)::before { background: var(--layer-2); }
+  .specialisms li:nth-child(3)::before { background: var(--layer-4); }
+  .buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.25rem; }
+  .social { display: flex; flex-wrap: wrap; gap: 0 1.75rem; margin-top: 1rem; }
+  .social .link { color: var(--muted); font-weight: 450; }
+  .social .link:hover { color: var(--text); }
+
+  .stack { display: grid; grid-template-columns: minmax(0, 340fr) minmax(6.5rem, 120fr); max-width: 33rem; width: 100%; margin-inline: auto; }
+  .stack svg { width: 100%; overflow: visible; }
+  /* Layers that aren't chosen fade towards the background by colour, not transparency: see-through slabs look broken. */
+  .slab { cursor: pointer; }
+  .slab path, .slab rect { transition: fill 0.35s, stroke 0.35s; }
+  .side { fill: color-mix(in srgb, var(--c) 46%, var(--bg)); }
+  .side.far { fill: color-mix(in srgb, var(--c) 28%, var(--bg)); }
+  .base { fill: color-mix(in srgb, var(--c) 9%, var(--card)); }
+  .tint { fill: none; stroke: var(--c); stroke-width: 1.5; stroke-linejoin: round; }
+  .wire { fill: none; stroke: var(--c); stroke-width: 2; stroke-dasharray: 3 5; stroke-linecap: round; }
+  .stack[data-active='0'] .slab:not([data-layer='0']), .stack[data-active='1'] .slab:not([data-layer='1']),
+  .stack[data-active='2'] .slab:not([data-layer='2']), .stack[data-active='3'] .slab:not([data-layer='3']) { --c: var(--faded) !important; }
+  .stack[data-active='0'] .slab[data-layer='0'] .base, .stack[data-active='1'] .slab[data-layer='1'] .base,
+  .stack[data-active='2'] .slab[data-layer='2'] .base, .stack[data-active='3'] .slab[data-layer='3'] .base { fill: color-mix(in srgb, var(--c) 26%, var(--card)); }
+
+  /* Row heights copy the drawing's proportions, which keeps every label beside its own slab. */
+  .labels { display: grid; grid-template-rows: 26fr 96fr 96fr 96fr 96fr 32fr; }
+  .labels::before { content: ''; }
+  .labels li { display: flex; align-items: center; }
+  .labels button { display: flex; align-items: center; min-height: 2.75rem; width: 100%; padding: 0 0 0 0.25rem; border: 0; background: none; color: var(--muted); font: 500 0.875rem/1 var(--mono); text-align: left; transition: color 0.2s; }
+  .labels button::before { content: ''; width: 1rem; height: 2px; margin-right: 0.6rem; background: var(--c); opacity: 0.5; transition: width 0.3s var(--ease), opacity 0.3s; }
+  .labels button:hover, .labels button[aria-pressed='true'] { color: var(--text); }
+  .labels button[aria-pressed='true']::before { width: 1.6rem; opacity: 1; }
+  .labels .plain { display: none; font: 500 0.875rem/1 var(--mono); }
+  :global(html:not(.js)) .labels button { display: none; }
+  :global(html:not(.js)) .labels .plain { display: block; }
+  .notes { grid-column: 1 / -1; display: grid; margin-top: 1rem; }
+  .notes p { align-self: start; padding-left: 1rem; border-left: 2px solid var(--c); color: var(--muted); font-size: 0.9375rem; }
+  .notes strong { color: var(--text); font-weight: 600; }
+  /* All four notes share one cell, so switching between them never moves the page. */
+  :global(.js) .notes p { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity 0.3s; }
+  .stack[data-active='0'] [data-note='0'], .stack[data-active='1'] [data-note='1'], .stack[data-active='2'] [data-note='2'], .stack[data-active='3'] [data-note='3'] { visibility: visible !important; opacity: 1 !important; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .slab { animation: settle 0.9s var(--ease) backwards; animation-delay: calc(var(--i) * 90ms); }
+    @keyframes settle { from { transform: translateY(-34px); opacity: 0; } }
+    /* Data travels down the stack for a few seconds, then rests. Choosing a layer sends it again. */
+    .wire { animation: travel 0.9s linear 5; }
+    .stack[data-active='1'] .wire, .stack[data-active='3'] .wire { animation-name: travel-again; }
+    @keyframes travel { to { stroke-dashoffset: -16; } }
+    @keyframes travel-again { to { stroke-dashoffset: -16; } }
+  }
+</style>

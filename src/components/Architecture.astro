@@ -1,0 +1,22 @@
+---
+// Two reference diagrams, kept apart because they answer different questions: how a request is served, how code ships.
+import Flow from './Flow.astro';
+import { deliveryFlow, requestFlow } from '../content/practices.ts';
+---
+<section class="section band" id="architecture" aria-labelledby="arch-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="arch-title">How I think about a system</h2>
+      <p>Reference architectures: my usual starting point, not a diagram of any particular production system.</p>
+    </div>
+    <div class="flows">
+      <div><h3>How a request is served</h3><Flow steps={requestFlow} label="How a request is served" /></div>
+      <div><h3>How a change is delivered</h3><Flow steps={deliveryFlow} label="How a change is delivered" /></div>
+    </div>
+  </div>
+</section>
+<style>
+  .band { background: var(--bg-2); border-block: 1px solid var(--line); }
+  .flows { display: grid; gap: clamp(3rem, 6vw, 4.5rem); }
+  h3 { margin-bottom: 1.75rem; font-size: 1.25rem; }
+</style>

@@ -1,0 +1,71 @@
+---
+// Site navigation. On small screens the links move into a <dialog>, which brings focus handling and Escape for free.
+import Icon from './Icon.astro';
+import Monogram from './Monogram.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { navigation, path, site } from '../config/site.ts';
+
+// "Home" is the logo on wide screens, so it appears as a word only in the menu.
+const items = navigation.map((n) => ({ ...n, href: n.section === 'home' ? path() : path(`#${n.section}`) }));
+const onResume = Astro.url.pathname === path('resume/');
+---
+<header class="header">
+  <div class="wrap bar">
+    <a class="brand" href={path()}><Monogram /><span>{site.name}</span></a>
+    <nav class="links" aria-label="Main">
+      <ul class="list">
+        {items.map((n) => <li><a href={n.href} data-nav={n.section}>{n.label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="actions">
+      <ThemeToggle />
+      <a class="resume" href={path('resume/')} aria-current={onResume ? 'page' : undefined}>Résumé</a>
+      <button class="menu-button" type="button" data-menu-open aria-haspopup="dialog"><Icon name="menu" size={22} /><span class="visually-hidden">Open menu</span></button>
+      <a class="resume no-script" href="#footer-nav">Menu</a>
+    </div>
+  </div>
+</header>
+
+<dialog class="menu" data-menu aria-label="Menu">
+  <div class="menu-top">
+    <a class="brand" href={path()}><Monogram /><span>{site.name}</span></a>
+    <button class="menu-button" type="button" data-menu-close><Icon name="close" size={22} /><span class="visually-hidden">Close menu</span></button>
+  </div>
+  <nav aria-label="Menu">
+    <ul class="menu-list">
+      {items.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+      <li><a href={path('resume/')} aria-current={onResume ? 'page' : undefined}>Résumé</a></li>
+    </ul>
+  </nav>
+</dialog>
+
+<style>
+  .header { position: sticky; top: 0; z-index: 50; height: var(--header); border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(14px); }
+  .bar { display: flex; align-items: center; justify-content: space-between; height: 100%; gap: 1.5rem; }
+  .brand { display: inline-flex; align-items: center; gap: 0.7rem; min-height: 2.75rem; font: 600 1.0625rem/1 var(--display); letter-spacing: -0.01em; white-space: nowrap; text-decoration: none; }
+  .links { margin-left: auto; }
+  .list { display: none; gap: 0.15rem; }
+  .list a { display: block; padding: 0.6rem 0.8rem; border-radius: 8px; color: var(--muted); font-size: 0.9375rem; text-decoration: none; transition: color 0.2s; }
+  .list a:hover { color: var(--text); }
+  .list a[aria-current] { color: var(--text); background: color-mix(in srgb, var(--text) 7%, transparent); }
+  .actions { display: flex; align-items: center; gap: 0.35rem; }
+  .resume { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.05rem; border: 1px solid var(--line-strong); border-radius: 10px; font-size: 0.9375rem; font-weight: 550; text-decoration: none; }
+  .resume:hover { border-color: var(--text); }
+  :global(.js) .no-script { display: none; } /* the footer holds the same links for browsers without scripts */
+  .menu-button { display: none; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 10px; background: none; }
+  :global(.js) .menu-button { display: grid; }
+  @media (min-width: 900px) {
+    .list { display: flex; }
+    :global(.js) .header .menu-button, .no-script { display: none; }
+  }
+  /* On a phone the résumé is in the menu and the opening section; the name matters more here. */
+  @media (max-width: 479px) { :global(.js) .header .resume { display: none; } }
+
+  .menu { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0 var(--gutter) 2rem; border: 0; background: var(--bg); color: var(--text); overflow-y: auto; }
+  .menu-top { display: flex; align-items: center; justify-content: space-between; height: var(--header); }
+  .menu-list { margin-top: 1.5rem; }
+  .menu-list a { display: block; padding: 0.85rem 0; border-bottom: 1px solid var(--line); font: 600 1.625rem/1.2 var(--display); letter-spacing: -0.02em; text-decoration: none; }
+  .menu-list a:hover { color: var(--accent); }
+  @media (prefers-reduced-motion: no-preference) { .menu[open] { animation: menu 0.25s var(--ease); } @keyframes menu { from { opacity: 0; transform: translateY(-10px); } } }
+  @media print { .header { display: none; } }
+</style>

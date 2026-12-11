@@ -1,0 +1,90 @@
+---
+// Drawings for projects that have no screenshot. Each is captioned "Diagram" so it can't pass for the product itself.
+interface Props { name: 'infrastructure' | 'geofence' | 'reminder' | 'maze' }
+const { name } = Astro.props;
+const label = {
+  infrastructure: 'Diagram: Terraform and Ansible turning code into an app server and a monitoring server.',
+  geofence: 'Diagram: a phone inside a circular zone, with a smaller circle showing how precise its position is.',
+  reminder: 'Diagram: a phone showing a task list and one notification.',
+  maze: 'Diagram: a maze whose cells are numbered by their distance from the goal, with the shortest route marked.',
+}[name];
+
+// A small real maze, solved the way the project solves it: count outwards from the goal, then walk downhill.
+const grid = ['S.#....', '..#.##.', '#.#..#.', '..##...', '.#...#.', '...#..G'].map((r) => [...r]);
+const key = (r: number, c: number) => `${r},${c}`;
+const near = (r: number, c: number) => [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]].filter(([a, b]) => grid[a]?.[b] && grid[a][b] !== '#');
+const distance = new Map([[key(5, 6), 0]]);
+for (let queue = [[5, 6]]; queue.length; ) {
+  const [r, c] = queue.shift()!;
+  for (const [a, b] of near(r, c)) if (!distance.has(key(a, b))) { distance.set(key(a, b), distance.get(key(r, c))! + 1); queue.push([a, b]); }
+}
+const route = [[0, 0]];
+while (distance.get(key(route.at(-1)![0], route.at(-1)![1]))! > 0) {
+  const [r, c] = route.at(-1)!;
+  route.push(near(r, c).sort((x, y) => distance.get(key(x[0], x[1]))! - distance.get(key(y[0], y[1]))!)[0]);
+}
+const onRoute = new Set(route.map(([r, c]) => key(r, c)));
+---
+<svg viewBox="0 0 640 400" role="img" aria-label={label} class="diagram">
+  <rect width="640" height="400" class="bg" />
+  {name === 'infrastructure' && (
+    <g>
+      <path class="line" d="M190 140h52a18 18 0 0 1 18 18v84a18 18 0 0 0 18 18h0M190 260h190M190 140h190" />
+      <path class="line dash" d="M475 168v64" />
+      <g class="box b1"><rect x="60" y="108" width="130" height="64" rx="12" /><text x="125" y="137">Terraform</text><text x="125" y="156" class="s">creates servers</text></g>
+      <g class="box b2"><rect x="60" y="228" width="130" height="64" rx="12" /><text x="125" y="257">Ansible</text><text x="125" y="276" class="s">configures them</text></g>
+      <g class="box b3"><rect x="380" y="104" width="190" height="72" rx="12" /><text x="475" y="136">App server</text><text x="475" y="156" class="s">Docker, firewall</text></g>
+      <g class="box b4"><rect x="380" y="224" width="190" height="72" rx="12" /><text x="475" y="256">Monitoring server</text><text x="475" y="276" class="s">Nagios checks</text></g>
+      <g class="tag"><rect x="206" y="187" width="108" height="26" rx="8" /><text x="260" y="204" class="s">inventory.ini</text></g>
+      <rect x="350" y="70" width="250" height="260" rx="18" class="zone" /><text x="475" y="352" class="s">AWS network</text>
+    </g>
+  )}
+  {name === 'geofence' && (
+    <g>
+      <path class="road" d="M-10 120 220 150 330 60 660 110M120 410 190 270 160-10M660 300 430 290 340 410M430 290 480-10" />
+      <circle cx="320" cy="200" r="128" class="zone fill" />
+      <circle cx="362" cy="172" r="44" class="accuracy" />
+      <circle cx="362" cy="172" r="9" class="dot" />
+      <path class="line dash" d="M320 200 362 172" /><circle cx="320" cy="200" r="4" class="centre" />
+      <text x="320" y="352" class="t">Inside the zone, accurate to 50 m</text>
+    </g>
+  )}
+  {name === 'reminder' && (
+    <g>
+      <rect x="232" y="36" width="176" height="340" rx="26" class="phone" />
+      {[150, 206, 262, 318].map((y, i) => <g><rect x="250" y={y} width="140" height="42" rx="10" class="row" /><rect x="262" y={y + 13} width="16" height="16" rx="5" class={i === 0 ? 'done' : 'todo'} /><rect x="290" y={y + 18} width={[80, 62, 88, 54][i]} height="6" rx="3" class="ink" /></g>)}
+      <g class="note"><rect x="196" y="74" width="248" height="54" rx="14" /><circle cx="224" cy="101" r="11" class="dot" /><text x="246" y="97" class="n">Reminder</text><text x="246" y="115" class="n s">Due now</text></g>
+    </g>
+  )}
+  {name === 'maze' && (
+    <g transform="translate(138 40)">
+      {grid.flatMap((row, r) => row.map((cell, c) => (
+        <g>
+          <rect x={c * 52} y={r * 53} width="48" height="49" rx="8" class:list={['cell', { wall: cell === '#', route: onRoute.has(key(r, c)) }]} />
+          {cell !== '#' && <text x={c * 52 + 24} y={r * 53 + 30} class="num">{distance.get(key(r, c))}</text>}
+        </g>
+      )))}
+    </g>
+  )}
+</svg>
+<style>
+  .diagram { width: 100%; height: 100%; }
+  .bg { fill: var(--bg-2); }
+  .line, .road { fill: none; stroke: var(--line-strong); stroke-width: 2; }
+  .road { stroke: var(--line); stroke-width: 12; stroke-linejoin: round; }
+  .dash { stroke-dasharray: 4 6; }
+  text { fill: var(--text); font: 600 16px var(--display); text-anchor: middle; }
+  text.s { fill: var(--muted); font: 500 12px var(--mono); }
+  text.n { text-anchor: start; font-size: 15px; } text.n.s { font-size: 12px; }
+  .box rect, .note rect, .tag rect { fill: var(--card); stroke: var(--line-strong); stroke-width: 1.5; }
+  .b1 rect { stroke: var(--layer-1); } .b2 rect { stroke: var(--layer-2); } .b3 rect { stroke: var(--layer-3); } .b4 rect { stroke: var(--layer-4); }
+  .zone { fill: none; stroke: var(--line-strong); stroke-width: 1.5; stroke-dasharray: 5 7; }
+  .zone.fill { fill: color-mix(in srgb, var(--accent) 12%, transparent); stroke: var(--accent); }
+  .accuracy { fill: color-mix(in srgb, var(--accent-2) 28%, transparent); stroke: var(--highlight); stroke-width: 1.5; }
+  .dot { fill: var(--accent); } .centre { fill: var(--muted); }
+  .phone { fill: var(--bg); stroke: var(--line-strong); stroke-width: 2; }
+  .row { fill: var(--card); stroke: var(--line); }
+  .todo { fill: none; stroke: var(--line-strong); stroke-width: 1.5; } .done { fill: var(--accent); } .ink { fill: var(--line-strong); }
+  .cell { fill: var(--card); stroke: var(--line); } .cell.wall { fill: var(--line); stroke: none; } .cell.route { fill: color-mix(in srgb, var(--accent) 24%, var(--card)); stroke: var(--accent); }
+  .num { fill: var(--muted); font: 500 14px var(--mono); } .cell.route + .num { fill: var(--text); }
+</style>

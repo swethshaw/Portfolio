@@ -1,0 +1,20 @@
+---
+// Twelve working habits, as a plain list. Short on purpose: the case studies are where they're demonstrated.
+import { practices } from '../content/practices.ts';
+---
+<section class="section" id="practices" aria-labelledby="practices-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="practices-title">Engineering practices</h2>
+      <p>What I hold my own work to, whatever the stack.</p>
+    </div>
+    <ul class="list">{practices.map((p) => <li><h3>{p.title}</h3><p>{p.text}</p></li>)}</ul>
+  </div>
+</section>
+<style>
+  .list { display: grid; gap: 0 2.5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+  li { padding-block: 1.35rem; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.0625rem; }
+  @media (max-width: 639px) { li { padding-block: 0.75rem; } }
+  li p { margin-top: 0.35rem; color: var(--muted); font-size: 0.9375rem; }
+</style>

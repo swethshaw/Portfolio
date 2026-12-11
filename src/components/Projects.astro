@@ -1,0 +1,91 @@
+---
+// The project showcase: case-study projects as wide rows, the rest as smaller cards, and a filter over both.
+import Icon from './Icon.astro';
+import ProjectVisual from './ProjectVisual.astro';
+import { projects } from '../content/projects.ts';
+import { categories } from '../content/types.ts';
+import { path } from '../config/site.ts';
+---
+<section class="section" id="projects" aria-labelledby="projects-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="projects-title">Selected projects</h2>
+      <p>Things I’ve designed and built. Five have a full case study, limitations included.</p>
+    </div>
+
+    <div class="filters" role="group" aria-label="Filter projects" data-filters>
+      {['All', ...categories].map((c) => <button type="button" data-filter={c} aria-pressed={c === 'All' ? 'true' : 'false'}>{c}</button>)}
+    </div>
+    <p class="visually-hidden" aria-live="polite" data-filter-status></p>
+
+    <div class="list">
+      {projects.map((p) => (
+        <article class:list={['project', p.caseStudy ? 'wide' : 'small card']} data-categories={p.categories.join('|')}>
+          <ProjectVisual visual={p.visual} sizes={p.caseStudy ? '(min-width: 940px) 620px, 92vw' : '(min-width: 940px) 340px, 92vw'} />
+          <div class="body">
+            <p class="status">{p.subtitle}<span>{p.status}</span></p>
+            <h3>{p.caseStudy ? <a href={path(`projects/${p.slug}/`)}>{p.name}</a> : p.name}</h3>
+            <p class="summary">{p.summary}</p>
+            <dl class="facts">
+              <div><dt>Problem</dt><dd>{p.problem}</dd></div>
+              <div><dt>My part</dt><dd>{p.contribution}</dd></div>
+            </dl>
+            <ul class="features" aria-label="Engineering highlights">{p.features.map((f) => <li><Icon name="check" size={17} />{f}</li>)}</ul>
+            <ul class="tags" aria-label="Technologies">{p.stack.map((s) => <li>{s}</li>)}</ul>
+            <div class="links">
+              {p.caseStudy && <a class="link" href={path(`projects/${p.slug}/`)} aria-label={`View case study: ${p.name}`}>View case study <Icon name="arrow" /></a>}
+              {p.website && <a class="link" href={p.website} rel="noopener" aria-label={`Visit site: ${p.name}`}>Visit site <Icon name="external" /></a>}
+              {p.repository && <a class="link" href={p.repository} rel="noopener" aria-label={`Source code of ${p.name} on GitHub`}>Source code <Icon name="external" /></a>}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+    {projects.some((p) => p.repositoryNote) && <p class="note">Some repositories are private or being updated, so they aren’t linked.</p>}
+  </div>
+</section>
+
+<script>
+  import '../scripts/projects.ts';
+</script>
+
+<style>
+  .filters { display: none; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2.5rem; }
+  :global(.js) .filters { display: flex; }
+  .filters button { min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid var(--line); border-radius: 10px; background: none; color: var(--muted); font-size: 0.9375rem; transition: color 0.2s, border-color 0.2s; }
+  .filters button:hover { border-color: var(--line-strong); color: var(--text); }
+  .filters button[aria-pressed='true'] { border-color: var(--text); background: var(--text); color: var(--bg); }
+
+  .list { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+  .project { display: flex; flex-direction: column; gap: 1.5rem; }
+  .small { padding: 1.25rem; }
+  .wide { padding-block: clamp(1.75rem, 4vw, 3.25rem); border-top: 1px solid var(--line); }
+  @media (min-width: 640px) { .list { grid-template-columns: repeat(6, minmax(0, 1fr)); } .wide { grid-column: 1 / -1; } .small { grid-column: span 3; } }
+  @media (min-width: 940px) {
+    .wide { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 3.5rem; align-items: center; }
+    .wide:nth-of-type(even) > :global(figure) { order: 2; }
+    .wide:nth-of-type(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+    .small { grid-column: span 2; }
+  }
+  .status { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; color: var(--muted); font-size: 0.875rem; }
+  .status span { padding: 0.1rem 0.6rem; border: 1px solid var(--line-strong); border-radius: 6px; font-size: 0.8125rem; color: var(--text); }
+  h3 { margin-top: 0.6rem; font-size: 1.375rem; }
+  .wide h3 { font-size: clamp(1.75rem, 3vw, 2.4rem); letter-spacing: -0.035em; }
+  h3 a { text-decoration: none; } h3 a:hover { color: var(--accent); }
+  .summary { margin-top: 0.6rem; }
+  .wide .summary { font-size: 1.0625rem; }
+  .facts { display: grid; gap: 0.3rem; margin-top: 1rem; font-size: 0.9375rem; color: var(--muted); }
+  .facts dt { display: inline; color: var(--text); font-weight: 550; } .facts dt::after { content: ': '; }
+  .facts dd { display: inline; }
+  .features { display: grid; gap: 0.4rem; margin-top: 1rem; font-size: 0.9375rem; }
+  .features li { display: flex; align-items: flex-start; gap: 0.6rem; }
+  .features :global(svg) { flex: none; margin-top: 0.22rem; color: var(--good); }
+  .tags { margin-top: 1.25rem; }
+  .links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; margin-top: 0.75rem; }
+  .body { display: flex; flex-direction: column; flex: 1; }
+  .small .links { margin-top: auto; padding-top: 0.75rem; }
+  .small .status { flex-direction: column-reverse; align-items: flex-start; }
+  /* On a phone, projects with a case study leave these details to it: they are its first few sections. */
+  @media (max-width: 639px) { .wide { gap: 1rem; } .wide :is(.facts, .features) { display: none; } .wide .tags { margin-top: 1rem; } .wide .links { margin-top: 0.25rem; } .list { gap: 0.75rem; } .small { gap: 1rem; } }
+  .note { margin-top: 1.5rem; color: var(--muted); font-size: 0.875rem; }
+</style>

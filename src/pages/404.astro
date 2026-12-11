@@ -1,0 +1,19 @@
+---
+// Shown by GitHub Pages for any address that doesn't exist.
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { path, site } from '../config/site.ts';
+---
+<Base title={`Page not found — ${site.name}`} hidden>
+  <section class="wrap lost">
+    <h1>This page doesn’t exist</h1>
+    <p>The link may be old. The projects are a good place to start.</p>
+    <div class="buttons"><a class="button primary" href={path()}><Icon name="back" />Back to home</a><a class="button" href={path('#projects')}>See projects</a></div>
+  </section>
+</Base>
+<style>
+  .lost { display: grid; place-content: center; justify-items: start; gap: 1rem; min-height: 68svh; }
+  h1 { font-size: clamp(2.25rem, 6vw, 4rem); letter-spacing: -0.04em; }
+  p { color: var(--muted); font-size: 1.0625rem; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
+</style>

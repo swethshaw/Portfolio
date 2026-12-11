@@ -1,0 +1,78 @@
+---
+// The shell of every page: search and sharing metadata, security policy, theme, header and footer.
+import { createHash } from 'node:crypto';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { path, site } from '../config/site.ts';
+import inter from '../assets/fonts/inter.woff2?url';
+import grotesk from '../assets/fonts/space-grotesk.woff2?url';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Structured data for search engines, as plain objects. */
+  data?: object[];
+  type?: 'website' | 'profile' | 'article';
+  /** Keeps a page (the 404) out of search results. */
+  hidden?: boolean;
+}
+const { title, description = site.description, data = [], type = 'website', hidden = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const image = new URL(path('og.png'), Astro.site).href;
+
+// Runs before anything is drawn, so a saved theme never flashes the other one first. It also marks that scripts work.
+const themeScript = `(()=>{const r=document.documentElement;r.classList.add('js');try{const t=localStorage.getItem('theme');if(t==='light'||t==='dark')r.dataset.theme=t}catch{}})()`;
+
+// Only this site's own files may run, plus the one line above (allowed by its fingerprint). The single outside
+// address is the mail service behind the contact form. Development needs looser rules, so this is for builds only.
+const hash = createHash('sha256').update(themeScript).digest('base64');
+const policy = `default-src 'none'; script-src 'self' 'sha256-${hash}'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.emailjs.com; manifest-src 'self'; base-uri 'none'; form-action 'none'`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={policy} />}
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <script is:inline set:html={themeScript} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {hidden ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="preload" href={grotesk} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={inter} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href={path('favicon.svg')} type="image/svg+xml" />
+    <link rel="sitemap" href={path('sitemap-index.xml')} />
+    <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#080d17" media="(prefers-color-scheme: dark)" />
+    <meta name="author" content={site.name} />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.name}, ${site.role}. ${site.tagline}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {data.map((d) => <script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', ...d }).replace(/</g, '\\u003c')} />)}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1"><slot /></main>
+    <Footer />
+    <script>
+      import '../scripts/site.ts';
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip { position: fixed; top: 0.75rem; left: 0.75rem; z-index: 100; padding: 0.7rem 1.1rem; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-weight: 600; transform: translateY(-200%); }
+  .skip:focus { transform: none; }
+  main:focus { outline: none; }
+  @media print { .skip { display: none; } }
+</style>

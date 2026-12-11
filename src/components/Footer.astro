@@ -1,0 +1,40 @@
+---
+// Closing strip on every page, with the full navigation for anyone who reaches the end.
+import Monogram from './Monogram.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { links, navigation, path, site } from '../config/site.ts';
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="wrap inner">
+    <p class="closing">{site.closing.split(/(?<=\.) /).map((s) => <span>{s} </span>)}</p>
+    <div class="row">
+      <div class="who"><Monogram /><p><strong>{site.name}</strong><br />{site.role}</p></div>
+      <nav id="footer-nav" aria-label="Footer">
+        <ul class="nav">
+          {navigation.map((n) => <li><a href={n.section === 'home' ? path() : path(`#${n.section}`)}>{n.label}</a></li>)}
+          <li><a href={path('resume/')}>Résumé</a></li>
+          <li><a href={links.github} rel="me noopener">GitHub</a></li>
+          <li><a href={links.linkedin} rel="me noopener">LinkedIn</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="base"><p>© {year} {site.name}</p><ThemeToggle /></div>
+  </div>
+</footer>
+<style>
+  .footer { border-top: 1px solid var(--line); background: var(--bg-2); }
+  .inner { padding-block: clamp(3rem, 6vw, 5rem) 1.5rem; }
+  .closing { font: 600 clamp(1.5rem, 3.4vw, 2.5rem)/1.15 var(--display); letter-spacing: -0.03em; }
+  .closing span { display: block; }
+  .closing span:nth-child(2) { color: var(--accent); }
+  @media (min-width: 1000px) { .closing span { display: inline; } }
+  .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2rem 4rem; margin-top: 3rem; }
+  .who { display: flex; align-items: center; gap: 0.9rem; line-height: 1.4; font-size: 0.9375rem; color: var(--muted); }
+  .who strong { color: var(--text); font-weight: 600; }
+  .nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; max-width: 34rem; }
+  .nav a { display: block; padding: 0.55rem 0; color: var(--muted); font-size: 0.9375rem; text-decoration: none; }
+  .nav a:hover { color: var(--text); text-decoration: underline; }
+  .base { display: flex; align-items: center; justify-content: space-between; margin-top: 2rem; padding-top: 0.75rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.875rem; }
+  @media print { .footer { display: none; } }
+</style>
